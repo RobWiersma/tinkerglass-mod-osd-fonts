@@ -11,7 +11,7 @@
 //   - INAV configurator glyph folder (resources/osd/digital/default/36x54): one PNG per code.
 //
 // No DOM here: the CLI and the app share it.
-import { decodePng } from "#core/png.ts";
+import { decodePng } from "./png.ts";
 
 export type CellGrid = {
   /** which decoder produced it */

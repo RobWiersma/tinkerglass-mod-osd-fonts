@@ -3,7 +3,7 @@
 // licences: FONTS.md.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { decodePng } from "../../host/core/src/png.ts";
+import { decodePng } from "./web/png.ts";
 import { buildFcFile, gridGlyphs, sheetGlyphs, type Fc, type Glyphs } from "./web/atlas.ts";
 import { decodeGlyphFolder, decodeMcm } from "./web/fontsheet.ts";
 

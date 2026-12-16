@@ -1,11 +1,13 @@
-// The source decoders (web/fontsheet.ts) and the PNG decoder under them (host/core/src/png.ts):
+// The source decoders (web/fontsheet.ts) and the PNG decoder under them (web/png.ts):
 // every fixture is built here, offline. Pixels are asymmetric, coloured and partly transparent
 // (200,30,10,128 and friends), so a swapped axis, a wrong stride, premultiplication or ink forced
 // to white all show up.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { zlibSync } from "fflate";
-import { crc32, decodePng, encodePng } from "../../../host/core/src/png.ts";
+import { crc32, encodePng } from "../../../host/core/src/png.ts";
+import { inflate } from "../web/inflate.ts";
+import { decodePng } from "../web/png.ts";
 import { decodeGlyphFolder, decodeMcm, decodeSheetPng, sheetGeometry, type CellGrid } from "../web/fontsheet.ts";
 
 // ---- fixture builders ----------------------------------------------------------------------------
@@ -295,4 +297,18 @@ test("glyphs: mixed sizes, empty folders and bad PNGs are refused", () => {
   assert.throws(() => decodeGlyphFolder([{ name: "005.png", bytes: Uint8Array.of(1, 2) }]), /005\.png: png: not a PNG/);
   const small = { name: "008-009.png", bytes: encodePng(36, 54, new Uint8Array(36 * 54 * 4)) };
   assert.throws(() => decodeGlyphFolder([glyph(1), small]), /does not hold 2 cells/);
+});
+
+test("inflate: stored, fixed and dynamic blocks give back what was compressed", () => {
+  const data = new Uint8Array(70000);
+  let x = 12345;
+  for (let i = 0; i < data.length; i++) {
+    x = (x * 1103515245 + 12345) >>> 0;
+    data[i] = i % 7 < 3 ? x >>> 24 : i >> 6;
+  }
+  for (const level of [0, 1, 9] as const) {
+    assert.deepEqual(inflate(zlibSync(data, { level }), data.length), data, `level ${level}`);
+  }
+  assert.throws(() => inflate(zlibSync(data).subarray(0, 100), data.length), /truncated|damaged/);
+  assert.throws(() => inflate(zlibSync(data), data.length - 1), /past the expected size/);
 });
