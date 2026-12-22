@@ -51,9 +51,9 @@ the video is black):
 
 | | |
 |---|---|
-| ![DJI's own atlas](screenshots/stock.png) | ![font=auto icons=auto](screenshots/auto.png) |
+| ![DJI's own atlas](docs/screenshots/stock.png) | ![font=auto icons=auto](docs/screenshots/auto.png) |
 | DJI's (`font=dji icons=dji`) | `auto` (default): Betaflight's own art on the BF canvas |
-| ![font=inav](screenshots/inav.png) | ![font=atkinson icons=inav](screenshots/atkinson-inav-symbols.png) |
+| ![font=inav](docs/screenshots/inav.png) | ![font=atkinson icons=inav](docs/screenshots/atkinson-inav-symbols.png) |
 | `font=inav`: INAV's text, Betaflight's symbols | `font=atkinson icons=inav` |
 
 ### Changing it
@@ -146,7 +146,7 @@ Two rules make it safe:
   objects, not glyphs) and every other UI font fall through untouched, so nothing turns into
   tofu. `goggles_font=dji` serves nothing at all and is byte-identical to stock.
 
-![goggles_font=dji, atkinson, inav on the goggles](screenshots/goggles-dji-atkinson-inav.png)
+![goggles_font=dji, atkinson, inav on the goggles](docs/screenshots/goggles-dji-atkinson-inav.png)
 
 *`goggles_font=dji`, `atkinson`, `inav` on the goggles (`tg dev snap`): the readouts change, their
 spacing, DJI's icons and the popup's UI font do not.*
