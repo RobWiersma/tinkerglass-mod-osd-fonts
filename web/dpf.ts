@@ -75,7 +75,7 @@ export function lzwEncode(src: Uint8Array): Uint8Array {
   return bytes;
 }
 
-/** Decode a stream into exactly `expect` bytes; a damaged stream, or one that ends early, throws. */
+/** Decode a stream into exactly `expect` bytes and its END; a damaged stream, or one that ends early or late, throws. */
 export function lzwDecode(stream: Uint8Array, expect: number): Uint8Array {
   const dv = new DataView(stream.buffer, stream.byteOffset, stream.byteLength);
   const bits = Math.floor(stream.length / 4) * 32;
@@ -83,17 +83,16 @@ export function lzwDecode(stream: Uint8Array, expect: number): Uint8Array {
   const first = new Uint8Array(4096);
   for (let i = 0; i < 256; i++) { prefix[i] = -1; suffix[i] = i; len[i] = 1; first[i] = i; }
   const out = new Uint8Array(expect);
-  let pos = 0, at = 0, free = 0x102, width = 9, prev = -1;
+  let pos = 0, at = 0, free = 0x102, width = 9, prev = -1, ended = false;
   const write = (code: number) => {
     const n = len[code];
     for (let k = n - 1, c = code; k >= 0; k--, c = prefix[c]) out[at + k] = suffix[c];
     at += n;
   };
-  while (at < expect) {
-    if (pos + width > bits) break;
+  while (!ended && pos + width <= bits) {
     let c = 0;
     for (let i = 0; i < width; i++, pos++) c |= ((dv.getUint32((pos >>> 5) * 4, true) >>> (pos & 31)) & 1) << i;
-    if (c === 0x101) break;
+    if (c === 0x101) { ended = true; continue; }
     if (c === 0x100) { free = 0x102; width = 9; prev = -1; continue; }
     if (c > free || (c === free && prev < 0)) throw new Error(`bad code ${c} (free ${free})`);
     const kwk = c === free;                       // string(prev) + its own first byte
@@ -112,6 +111,7 @@ export function lzwDecode(stream: Uint8Array, expect: number): Uint8Array {
     prev = c;
   }
   if (at !== expect) throw new Error(`decoded ${at} of ${expect} bytes`);
+  if (!ended) throw new Error("stream has no end");
   return out;
 }
 
@@ -151,6 +151,8 @@ export function buildDpf(sheets: readonly Sheet[]): Uint8Array {
 export function readSheets(d: Uint8Array, only?: string): Sheet[] {
   if (d.length < 8 || new TextDecoder().decode(d.subarray(0, 4)) !== "DPF1") throw new Error("not a .dpf");
   const dv = new DataView(d.buffer, d.byteOffset, d.byteLength);
+  const version = dv.getUint16(4, true);
+  if (version !== 1) throw new Error(`.dpf version ${version}; only version 1 is known`);
   const count = dv.getUint16(6, true);
   if (d.length < 8 + 64 * count) throw new Error(".dpf: headers cut short");
   const out: Sheet[] = [];

@@ -4,7 +4,7 @@
   // (.dpf). The goggles' own readouts: one typeface, and any font file turned into an atlas (.ofa).
   // The goggles convert nothing: both files hold the finished pixels.
   import type { PanelClient } from "#tg/panel";
-  import { ATLASES, buildFcFile, gridGlyphs, sheetGlyphs, type Fc } from "./atlas.ts";
+  import { ATLASES, buildFcFile, gridGlyphs, rebuildFcFile, sheetGlyphs, type Fc } from "./atlas.ts";
   import { drawRow, loadFontFace, ttfGlyphs } from "./canvas.ts";
   import { readSheets } from "./dpf.ts";
   import { decodeMcm, decodeSheetPng, type CellGrid } from "./fontsheet.ts";
@@ -105,16 +105,11 @@
 
   /** A file for `fc`'s two atlases from what was picked: a font sheet becomes all of it; a font
    *  file's ASCII cells go over the symbols of the preset chosen now (the canvas's own set when
-   *  that is dji or uploaded); a .dpf is checked and sent as it is. */
+   *  that is dji or uploaded); a .dpf is checked and written again. */
   async function atlasFile(fc: Fc, file: File): Promise<Uint8Array> {
     const bytes = new Uint8Array(await file.arrayBuffer());
     const inav = fc === "inav";
-    if (/\.dpf$/i.test(file.name)) {
-      const names = readSheets(bytes).map((s) => `${s.name} ${s.w}x${s.h}`);
-      const want = ATLASES[fc].map((a) => `${a.name} ${a.cw * 16}x${a.ch * a.rows}`);
-      if (names.join() !== want.join()) throw new Error(`${file.name} holds ${names.join(", ")}; the ${FC[fc].title} needs ${want.join(", ")}`);
-      return bytes;
-    }
+    if (/\.dpf$/i.test(file.name)) return rebuildFcFile(fc, bytes);
     if (/\.mcm$/i.test(file.name)) return buildFcFile(fc, gridGlyphs(sheetFor(fc, decodeMcm(bytes), file.name), inav));
     if (/\.png$/i.test(file.name)) return buildFcFile(fc, gridGlyphs(sheetFor(fc, decodeSheetPng(bytes), file.name), inav));
     const from = isPreset(pick[fc]) ? pick[fc] : FC[fc].native;

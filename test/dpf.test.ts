@@ -72,3 +72,13 @@ test("the encoder matches the reference across dictionary resets", () => {
   assert.equal(createHash("sha256").update(out).digest("hex"), LARGE_SHA);
   assert.deepEqual(lzwDecode(out, src.length), src);
 });
+
+test("a stream must reach its END right after the last byte", () => {
+  const good = lzwEncode(Uint8Array.of(65, 66));
+  assert.deepEqual(lzwDecode(good, 2), Uint8Array.of(65, 66));
+  assert.throws(() => lzwDecode(good, 1), /runs past 1 bytes/);
+  // CLEAR, A in 9-bit codes, then zero padding instead of END
+  const word = new Uint8Array(4);
+  new DataView(word.buffer).setUint32(0, 0x100 | 65 << 9, true);
+  assert.throws(() => lzwDecode(word, 1), /runs past|no end/);
+});

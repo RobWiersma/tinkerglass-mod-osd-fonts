@@ -2,7 +2,7 @@
 // time, an upload in the app. The goggles serve the result as it is (osd_fonts.c), so everything
 // about the look is decided here: which source fills which code, scaling to the goggles' cells,
 // colour. No DOM here: the bundle build, the CLI and the app share it.
-import { buildDpf, type Sheet } from "./dpf.ts";
+import { buildDpf, readSheets, type Sheet } from "./dpf.ts";
 import type { CellGrid } from "./fontsheet.ts";
 
 export type Fc = "bf" | "inav";
@@ -173,4 +173,18 @@ function pass(src: Float64Array, w: number, h: number, m: number, horizontal: bo
     }
   }
   return out;
+}
+
+// ---- a finished file ---------------------------------------------------------------------------
+
+/** A .dpf someone else built, as this module would write it: decoded in full, its two atlases checked
+ *  against the goggles' own and written again, so what is uploaded always passes the mod's check. */
+export function rebuildFcFile(fc: Fc, bytes: Uint8Array): Uint8Array {
+  const label = (s: Sheet) => `${s.name} ${s.cols}x${s.rows} of ${s.cw}x${s.ch}`;
+  const sheets = readSheets(bytes);
+  const wanted = ATLASES[fc].map((a) => `${a.name} 16x${a.rows} of ${a.cw}x${a.ch}`);
+  const found = wanted.map((want) => sheets.find((s) => label(s) === want));
+  if (sheets.length !== wanted.length || !found.every((s) => s !== undefined))
+    throw new Error(`the file holds ${sheets.map(label).join(", ") || "no atlases"}; this overlay needs ${wanted.join(", ")}`);
+  return buildDpf(found);
 }
