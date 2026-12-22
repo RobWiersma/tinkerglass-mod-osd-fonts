@@ -113,7 +113,7 @@ Two rules make it safe:
   objects, not glyphs) and every other UI font fall through untouched, so nothing turns into
   tofu. `goggles_font=dji` serves nothing at all and is byte-identical to stock.
 
-![goggles_font=dji, atkinson, inav on the goggles](screenshots/goggles-dji-atkinson-inav.png)
+![goggles_font=dji, atkinson, inav on the goggles](docs/screenshots/goggles-dji-atkinson-inav.png)
 
 *`goggles_font=dji`, `atkinson`, `inav` on the goggles (`tg dev snap`): the readouts change, their
 spacing, DJI's icons and the popup's UI font do not.*

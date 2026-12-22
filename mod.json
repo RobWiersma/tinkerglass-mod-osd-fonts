@@ -9,6 +9,12 @@
   "version": "0.5.0",
   "summary": "Choose the typefaces of the OSD: the flight controller's overlay (Betaflight / INAV) and the goggles' own readouts.",
   "description": "Two independent parts. The overlay a Betaflight or INAV flight shows is drawn by the goggles from four bitmap font atlases (MxDisplayPortBF/INAV HD/Auto): the mod serves finished atlases in their place, one choice per flight controller: Betaflight's MAX7456 fonts (betaflight, clarity, default, bold, digital, large, vision), INAV's HD character set or a hyperlegible typeface, each with that flight controller's own symbols, or your own font sheet (.png, .mcm) or TTF, converted in the app. Colour is kept. dji serves nothing and leaves DJI's own atlases. The goggles' own OSD text (the voltage, battery, timer and bitrate readouts) is drawn from four font faces: the mod serves their glyphs from an atlas - INAV's 24x36 set, Atkinson Hyperlegible or your own font - with DJI's spacing, and DJI's icons stay. The rest of the UI is not touched, and nothing is written to disk, so switching back to DJI's is exact.",
+  "images": [
+    "docs/screenshots/example1.png",
+    "docs/screenshots/example2.png",
+    "docs/screenshots/example3.png",
+    "docs/screenshots/goggles-dji-atkinson-inav.png"
+  ],
   "license": "AGPL-3.0-or-later",
   "maturity": "stable",
   "default": false,
@@ -21,10 +27,13 @@
       "cflags": [
         "-U_FORTIFY_SOURCE"
       ]
-    },
-    "generate": "presets.ts"
+    }
   },
   "assets": [
+    "LICENSE",
+    "NOTICE",
+    "THIRD-PARTY-NOTICES",
+    "assets/*.dpf",
     "assets/*.ofa",
     "FONTS.md",
     "LICENSE-GPL3.txt",
