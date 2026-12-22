@@ -1,5 +1,5 @@
-// The bundled presets, built from the sources in fonts/ when the bundle is built (mod.json
-// build.generate): one .dpf per flight controller and font, assets/<fc>-<name>.dpf. Sources and
+// The bundled presets, built from the sources in fonts/: one .dpf per flight controller and font,
+// assets/<fc>-<name>.dpf, written by make-presets.ts. Sources and
 // licences: FONTS.md.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";

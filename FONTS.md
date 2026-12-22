@@ -1,7 +1,7 @@
 # Fonts and symbols in osd_fonts
 
 The overlay presets (`assets/bf-*.dpf`, `assets/inav-*.dpf` in the bundle) are built from the
-sources in `fonts/` when the bundle is built (`presets.ts`): rescaled into the goggles' atlas cells
+sources in `fonts/` by `make-presets.ts`: rescaled into the goggles' atlas cells
 and code order, colour kept. The `.ofa` atlases of the goggles' own OSD text are built by
 `gen_ofa.py` (rasterised or rescaled to the cap heights of the four stock OSD faces and stored as
 8-bit coverage). The mod's own code is AGPL-3.0-or-later; the art keeps its licence.

@@ -49,6 +49,9 @@ they never take a typeface's text. Colour and partial alpha are kept as the sour
 There is no mix with DJI's own symbols: DJI's art is not redistributed, and the goggles no longer
 compose.
 
+Upgrading from 0.4: `font`, `icons` and the uploaded `pack` are gone. The overlay starts with DJI's
+atlases until `bf_font` or `inav_font` is chosen, and your own font has to be uploaded again.
+
 ### Changing it
 
 Both settings are **live**: a new choice costs no UI restart and shows on the next frame. The mod
@@ -66,9 +69,15 @@ limited to the slot's `max_kb`.
 
 ### The presets
 
-The bundle build makes them from the sources in `fonts/` ([presets.ts](presets.ts), run by
-`tg dev build` through `build.generate`); nothing generated is committed. The sources and their
-licences: [FONTS.md](FONTS.md).
+[make-presets.ts](make-presets.ts) writes them to `assets/` from the sources in `fonts/`
+([presets.ts](presets.ts)); they are not committed. CI runs it in a job of its own and hands the
+files to the shared build. Run it once before a local build, which fails without them:
+
+```sh
+node make-presets.ts     # Node 24
+```
+
+The sources and their licences: [FONTS.md](FONTS.md).
 
 ### The file and its check
 

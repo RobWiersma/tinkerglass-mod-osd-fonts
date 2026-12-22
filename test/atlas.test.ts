@@ -7,8 +7,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { ATLASES, buildAtlas, gridGlyphs, INAV_SYMBOL_SLOTS, resample, sheetGlyphs, type Fc, type Glyphs } from "../web/atlas.ts";
-import { readSheets, type Sheet } from "../web/dpf.ts";
+import { ATLASES, buildAtlas, gridGlyphs, INAV_SYMBOL_SLOTS, rebuildFcFile, resample, sheetGlyphs, type Fc, type Glyphs } from "../web/atlas.ts";
+import { buildDpf, readSheets, type Sheet } from "../web/dpf.ts";
 import { decodeGlyphFolder, type CellGrid } from "../web/fontsheet.ts";
 import generate, { PRESETS } from "../presets.ts";
 import { validateManifest } from "../../../host/core/src/mod/manifest.ts";
@@ -143,6 +143,21 @@ test("the settings offer exactly the presets, dji and uploaded", () => {
   assert.deepEqual(m.config?.inav_font?.options, ["dji", ...PRESETS.inav, "uploaded"]);
   assert.equal(m.config?.bf_font?.default, "dji");
   assert.equal(m.config?.inav_font?.default, "dji");
-  assert.equal(m.build?.generate, "presets.ts");
+  assert.ok(m.assets?.includes("assets/*.dpf"), "a build without the presets fails");
   assert.deepEqual([m.data?.bf_pack?.file, m.data?.inav_pack?.file], ["osd_fonts-bf.dpf", "osd_fonts-inav.dpf"]);
+});
+
+test("a .dpf upload is written again as the mod expects it, or refused", () => {
+  const preset = generate(MOD)["bf-betaflight.dpf"];
+  assert.deepEqual(rebuildFcFile("bf", preset), preset);
+  const [hd, auto] = readSheets(preset);
+  assert.deepEqual(rebuildFcFile("bf", buildDpf([auto, hd])), preset, "the order of the sheets does not matter");
+  assert.throws(() => rebuildFcFile("inav", preset), /this overlay needs MxDisplayPortINAVHDFont/);
+  assert.throws(() => rebuildFcFile("bf", buildDpf([hd])), /this overlay needs/);
+  assert.throws(() => rebuildFcFile("bf", buildDpf([hd, auto, auto])), /this overlay needs/);
+  const cells = { ...hd, cw: 18, cols: 32 };
+  assert.throws(() => rebuildFcFile("bf", buildDpf([cells, auto])), /this overlay needs/);
+  const version = preset.slice();
+  version[4] = 2;
+  assert.throws(() => rebuildFcFile("bf", version), /version 2/);
 });
