@@ -105,7 +105,8 @@ export function decodeSheetBin(files: readonly GlyphFile[]): CellGrid {
   const second = (f: GlyphFile) => /_2\.bin$/i.test(f.name);
   const pages = [...files].sort((a, b) => Number(second(a)) - Number(second(b)));
   if (pages.length === 1 && second(pages[0])) throw new Error(`${pages[0].name} is a font's second page; pick the first one with it`);
-  const pair = pages.length === 2 && pages[0].name.replace(/\.bin$/i, "_2.bin").toLowerCase() === pages[1].name.toLowerCase();
+  const pair = pages.length === 2 && !second(pages[0]) &&
+    pages[0].name.replace(/\.bin$/i, "_2.bin").toLowerCase() === pages[1].name.toLowerCase();
   if (pages.length !== 1 && !pair) {
     throw new Error("a .bin font is one file, or a pair named like font_inav.bin and font_inav_2.bin");
   }

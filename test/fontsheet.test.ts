@@ -250,6 +250,8 @@ test("bin: wrong sizes, a lone second page and files that are no pair are refuse
   assert.throws(() => decodeSheetBin([one, one]), /one file, or a pair/);
   assert.throws(() => decodeSheetBin([two, two]), /one file, or a pair/);
   assert.throws(() => decodeSheetBin([one, { ...two, name: "other_2.bin" }]), /one file, or a pair/, "pages of two fonts");
+  const deeper = { ...two, name: "font_inav_2_2.bin" };
+  for (const files of [[two, deeper], [deeper, two]]) assert.throws(() => decodeSheetBin(files), /one file, or a pair/, "two second pages");
   assert.equal(decodeSheetBin([{ ...two, name: "FONT_INAV_2.BIN" }, one]).count, 512, "names differ only in case");
   assert.throws(() => decodeSheetBin([one, two, two]), /one file, or a pair/);
   assert.throws(() => decodeSheetBin([]), /one file, or a pair/);
