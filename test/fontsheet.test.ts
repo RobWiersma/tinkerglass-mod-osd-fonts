@@ -248,6 +248,9 @@ test("bin: wrong sizes, a lone second page and files that are no pair are refuse
   assert.throws(() => decodeSheetBin([{ name: "x.bin", bytes: one.bytes.subarray(4) }]), /x\.bin: 884732 bytes is not a page/);
   assert.throws(() => decodeSheetBin([two]), /second page/);
   assert.throws(() => decodeSheetBin([one, one]), /one file, or a pair/);
+  assert.throws(() => decodeSheetBin([two, two]), /one file, or a pair/);
+  assert.throws(() => decodeSheetBin([one, { ...two, name: "other_2.bin" }]), /one file, or a pair/, "pages of two fonts");
+  assert.equal(decodeSheetBin([{ ...two, name: "FONT_INAV_2.BIN" }, one]).count, 512, "names differ only in case");
   assert.throws(() => decodeSheetBin([one, two, two]), /one file, or a pair/);
   assert.throws(() => decodeSheetBin([]), /one file, or a pair/);
   assert.throws(() => decodeSheetBin([one, binPage("font_inav_2.bin", 36, 54)]), /different glyph sizes/);
