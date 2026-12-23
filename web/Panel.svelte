@@ -22,6 +22,8 @@
   const maxKb = $derived(manifest.data?.goggles_pack?.max_kb ?? 512);
   let pick = $state<Record<Fc, string>>({ bf: "dji", inav: "dji" });
   let gfont = $state("dji");
+  // counts uploads: a new file under the same choice redraws its preview
+  let uploads = $state({ bf: 0, inav: 0, goggles: 0 });
   let working = $state("");
   let note = $state({ part: "", text: "" });
   let canvas = $state<Record<Fc, HTMLCanvasElement | undefined>>({ bf: undefined, inav: undefined });
@@ -42,6 +44,7 @@
     $effect(() => {
       const name = pick[fc];
       const el = canvas[fc];
+      void uploads[fc];
       if (!el) return;
       let live = true;
       previewNote[fc] = "";
@@ -67,6 +70,7 @@
   const GSAMPLE = "15.2V 99% 12:34 RC 9 Mbps";
   $effect(() => {
     const name = gfont;
+    void uploads.goggles;
     if (!gcanvas) return;
     let live = true;
     gpreviewNote = "";
@@ -125,6 +129,7 @@
     const limit = slot?.max_kb ?? 512;
     if (out.length > limit * 1024) throw new Error(`the converted font is ${(out.length / 1024).toFixed(0)} KB, more than the ${limit} KB this slot takes`);
     await client.writeData(FC[fc].slot, out);
+    uploads[fc]++;
     await set(FC[fc].key, "uploaded");      // also when chosen already, as the re-upload fix (#60) was validated
     note = { part: fc, text: `${file.name}: ${(out.length / 1024).toFixed(0)} KB written to the goggles.` };
   }
@@ -142,6 +147,7 @@
     }
     if (atlas.length > maxKb * 1024) throw new Error(`the atlas is ${(atlas.length / 1024).toFixed(0)} KB, more than ${maxKb} KB`);
     await client.writeData("goggles_pack", atlas);
+    uploads.goggles++;
     let restartNeeded = false;
     const current = (await client.getConfig()).goggles_font ?? gfont;
     if (current !== "uploaded") await set("goggles_font", "uploaded");
