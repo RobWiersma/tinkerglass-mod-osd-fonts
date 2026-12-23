@@ -2,6 +2,10 @@
 // colour: a canvas premultiplies and loses it. Works in Node and browsers.
 import { inflate } from "./inflate.ts";
 
+/** Font sheets have up to about 2 million pixels; the size is only what the file claims, so it is
+ *  checked before anything is allocated for it. */
+const MAX_PIXELS = 8_000_000;
+
 const SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
 /** Decode a PNG to straight-alpha RGBA. Supports bit depth 8 in every colour type (grey, RGB,
@@ -32,6 +36,7 @@ export function decodePng(png: Uint8Array): { w: number; h: number; rgba: Uint8A
   if (type < 0) throw new Error("png: no IHDR");
   if (!ended) throw new Error("png: no IEND (truncated?)");
   if (!w || !h) throw new Error(`png: empty image ${w}x${h}`);
+  if (w * h > MAX_PIXELS) throw new Error(`png: ${w}x${h} is too large for a font sheet`);
   if (interlace) throw new Error("png: interlaced (Adam7) images are not supported; re-save without interlacing");
   const channels = ({ 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 } as Record<number, number>)[type];
   if (!channels) throw new Error(`png: unknown colour type ${type}`);

@@ -152,6 +152,10 @@ test("a .dpf upload is written again as the mod expects it, or refused", () => {
   assert.deepEqual(rebuildFcFile("bf", preset), preset);
   const [hd, auto] = readSheets(preset);
   assert.deepEqual(rebuildFcFile("bf", buildDpf([auto, hd])), preset, "the order of the sheets does not matter");
+  const dirty = { ...hd, rgba: hd.rgba.slice() };
+  dirty.rgba.fill(255, 0, 4);
+  dirty.rgba.fill(255, (53 * hd.w + 35) * 4, (53 * hd.w + 36) * 4);
+  assert.deepEqual(rebuildFcFile("bf", buildDpf([dirty, auto])), preset, "code 0 is transparent");
   assert.throws(() => rebuildFcFile("inav", preset), /this overlay needs MxDisplayPortINAVHDFont/);
   assert.throws(() => rebuildFcFile("bf", buildDpf([hd])), /this overlay needs/);
   assert.throws(() => rebuildFcFile("bf", buildDpf([hd, auto, auto])), /this overlay needs/);
@@ -160,4 +164,7 @@ test("a .dpf upload is written again as the mod expects it, or refused", () => {
   const version = preset.slice();
   version[4] = 2;
   assert.throws(() => rebuildFcFile("bf", version), /version 2/);
+  const huge = preset.slice();
+  new DataView(huge.buffer).setUint16(8 + 38, 65535, true);
+  assert.throws(() => rebuildFcFile("bf", huge), /bad size 576x65535/);
 });

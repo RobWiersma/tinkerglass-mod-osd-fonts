@@ -147,6 +147,9 @@ export function buildDpf(sheets: readonly Sheet[]): Uint8Array {
   return out;
 }
 
+/** The pixels of DJI's largest atlas (INAV, 704x2112): no sheet has more. */
+const MAX_PIXELS = 704 * 2112;
+
 /** Parse a .dpf into its sheets, pixels decoded; `only` decodes just the sheet of that name. */
 export function readSheets(d: Uint8Array, only?: string): Sheet[] {
   if (d.length < 8 || new TextDecoder().decode(d.subarray(0, 4)) !== "DPF1") throw new Error("not a .dpf");
@@ -166,6 +169,7 @@ export function readSheets(d: Uint8Array, only?: string): Sheet[] {
     const off = dv.getUint32(h + 44, true);
     const end = i + 1 < count ? dv.getUint32(8 + 64 * (i + 1) + 44, true) : d.length;
     if (off < 8 + 64 * count || end > d.length || end <= off) throw new Error(`${name}: stream outside the file`);
+    if (w !== cw * cols || hh !== ch * rows || w * hh > MAX_PIXELS) throw new Error(`${name}: bad size ${w}x${hh}`);
     out.push({ name, cw, ch, cols, rows, w, h: hh, rgba: lzwDecode(d.subarray(off, end), w * hh * 4) });
   }
   return out;

@@ -312,3 +312,10 @@ test("inflate: stored, fixed and dynamic blocks give back what was compressed", 
   assert.throws(() => inflate(zlibSync(data).subarray(0, 100), data.length), /truncated|damaged/);
   assert.throws(() => inflate(zlibSync(data), data.length - 1), /past the expected size/);
 });
+
+test("a PNG that claims a huge size is refused before it is decoded", () => {
+  const png = encodePng(1, 1, new Uint8Array([1, 2, 3, 4]));
+  new DataView(png.buffer, png.byteOffset).setUint32(16, 100_000);
+  new DataView(png.buffer, png.byteOffset).setUint32(20, 100_000);
+  assert.throws(() => decodePng(png), /100000x100000 is too large/);
+});

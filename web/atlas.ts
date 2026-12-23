@@ -178,7 +178,8 @@ function pass(src: Float64Array, w: number, h: number, m: number, horizontal: bo
 // ---- a finished file ---------------------------------------------------------------------------
 
 /** A .dpf someone else built, as this module would write it: decoded in full, its two atlases checked
- *  against the goggles' own and written again, so what is uploaded always passes the mod's check. */
+ *  against the goggles' own and written again, so what is uploaded always passes the mod's check.
+ *  Code 0 becomes transparent, as in buildAtlas: the overlay fills its empty places with it. */
 export function rebuildFcFile(fc: Fc, bytes: Uint8Array): Uint8Array {
   const label = (s: Sheet) => `${s.name} ${s.cols}x${s.rows} of ${s.cw}x${s.ch}`;
   const sheets = readSheets(bytes);
@@ -186,5 +187,6 @@ export function rebuildFcFile(fc: Fc, bytes: Uint8Array): Uint8Array {
   const found = wanted.map((want) => sheets.find((s) => label(s) === want));
   if (sheets.length !== wanted.length || !found.every((s) => s !== undefined))
     throw new Error(`the file holds ${sheets.map(label).join(", ") || "no atlases"}; this overlay needs ${wanted.join(", ")}`);
+  for (const s of found) for (let y = 0; y < s.ch; y++) s.rgba.fill(0, y * s.w * 4, (y * s.w + s.cw) * 4);
   return buildDpf(found);
 }
